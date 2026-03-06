@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BYTE Circadian Health</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --cyan: #00D1FF;
+            --cyan-dim: rgba(0, 209, 255, 0.15);
+            --green: #27FB6B;
+            --green-dim: rgba(39, 251, 107, 0.15);
+            --amber: #FFB627;
+            --amber-dim: rgba(255, 182, 39, 0.15);
+            --purple: #a78bfa;
+            --purple-dim: rgba(167, 139, 250, 0.15);
+            --red: #f87171;
+            --navy: #0B0F17;
+            --navy-light: #111827;
+            --navy-mid: #16213e;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.45);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--navy);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.2;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ========== GLASS CARD SYSTEM ========== */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card-strong {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 209, 255, 0.08), inset 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        .glow-cyan {
+            box-shadow: 0 0 30px rgba(0, 209, 255, 0.25), 0 0 60px rgba(0, 209, 255, 0.12);
+        }
+
+        .glow-green {
+            box-shadow: 0 0 25px rgba(39, 251, 107, 0.2), 0 0 50px rgba(39, 251, 107, 0.08);
+        }
+
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(167, 139, 250, 0.2), 0 0 50px rgba(167, 139, 250, 0.08);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes pulse-slow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.03);
+                opacity: 0.88;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes glow-anim {
+
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes data-flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.82;
+            }
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.92);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(24px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes draw-line {
+            from {
+                stroke-dashoffset: 600;
+            }
+
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes scanline {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-slow 4s ease-in-out infinite;
+        }
+
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: glow-anim 2.6s ease-in-out infinite;
+        }
+
+        .animate-data-flicker {
+            animation: data-flicker 2.5s ease-in-out infinite;
+        }
+
+        .animate-pulse-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        /* ========== OVERLAYS ========== */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 209, 255, 0.008) 2px,
+                    rgba(0, 209, 255, 0.008) 4px);
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: rgba(11, 15, 23, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .device-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(39, 251, 107, 0.08);
+            border: 1px solid rgba(39, 251, 107, 0.2);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 11px;
+        }
+
+        .device-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px rgba(39, 251, 107, 0.6);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .menu-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:active {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 209, 255, 0.3);
+        }
+
+        /* ========== PAGE CONTAINER ========== */
+        .page {
+            min-height: 100vh;
+            padding: 76px 14px 24px;
+        }
+
+        .page-enter {
+            animation: slideUp 0.35s ease-out;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), #00a8cc);
+            color: var(--navy);
+            border: none;
+            padding: 13px 22px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            cursor: pointer;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+            box-shadow: 0 8px 25px rgba(0, 209, 255, 0.4);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            padding: 13px 22px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+
+        .btn-glass:active {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 209, 255, 0.3);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 10px;
+        }
+
+        .fab {
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.3s;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .fab:active {
+            transform: scale(1.08);
+            background: rgba(0, 209, 255, 0.12);
+            border-color: rgba(0, 209, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 209, 255, 0.25);
+        }
+
+        /* ========== MODAL ========== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-content {
+            margin: 16px;
+            width: calc(100% - 32px);
+            max-width: 400px;
+            max-height: 88vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* ========== FORM ELEMENTS ========== */
+        input,
+        select,
+        textarea {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 14px;
+            width: 100%;
+            margin: 6px 0;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: rgba(0, 209, 255, 0.5);
+            box-shadow: 0 0 0 3px rgba(0, 209, 255, 0.08);
+        }
+
+        select option {
+            background: var(--navy-light);
+            color: white;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        /* ========== METRIC CARDS ========== */
+        .metric-card {
+            padding: 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(0, 209, 255, 0.08) 0%, rgba(22, 33, 62, 0.5) 100%);
+            border: 1px solid rgba(0, 209, 255, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(0, 209, 255, 0.06), transparent);
+            border-radius: 50%;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-top: 4px;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .metric-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .trend {
+            font-size: 13px;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            color: var(--green);
+        }
+
+        .trend-down {
+            color: var(--red);
+        }
+
+        .trend-stable {
+            color: var(--text-muted);
+        }
+
+        /* ========== GRID LAYOUTS ========== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* ========== BODY VISUALIZATION ========== */
+        .body-viz {
+            position: relative;
+            width: 160px;
+            height: 280px;
+            margin: 0 auto 16px;
+        }
+
+        .body-part {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(18px);
+            opacity: 0.55;
+        }
+
+        .body-head {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 75px;
+            height: 75px;
+            background: radial-gradient(circle, rgba(0, 209, 255, 0.45), transparent);
+        }
+
+        .body-torso {
+            top: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95px;
+            height: 130px;
+            background: radial-gradient(ellipse, rgba(167, 139, 250, 0.4), transparent);
+        }
+
+        .body-legs {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85px;
+            height: 100px;
+            background: radial-gradient(ellipse, rgba(0, 209, 255, 0.35), transparent);
+        }
+
+        .body-core-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--cyan);
+            text-shadow: 0 0 20px rgba(0, 209, 255, 0.5);
+        }
+
+        /* ========== PROGRESS BAR ========== */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-fill-cyan {
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+        }
+
+        .progress-fill-purple {
+            background: linear-gradient(90deg, #a78bfa, #8b5cf6);
+        }
+
+        .progress-fill-green {
+            background: linear-gradient(90deg, var(--green), #20c997);
+        }
+
+        /* ========== STATUS INDICATORS ========== */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-dot.optimal {
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(39, 251, 107, 0.6);
+        }
+
+        .status-dot.warning {
+            background: var(--amber);
+            box-shadow: 0 0 10px rgba(255, 182, 39, 0.6);
+        }
+
+        .status-dot.elevated {
+            background: var(--red);
+            box-shadow: 0 0 10px rgba(248, 113, 113, 0.6);
+        }
+
+        /* ========== NAVIGATION MENU ========== */
+        .nav-item {
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:active {
+            background: rgba(0, 209, 255, 0.08);
+            border-color: rgba(0, 209, 255, 0.2);
+            transform: scale(0.98);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 209, 255, 0.1);
+            border-color: rgba(0, 209, 255, 0.3);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .nav-label {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .nav-sublabel {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* ========== CHAT ========== */
+        .chat-container {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 14px;
+            height: 320px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .chat-message {
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            animation: slideUp 0.3s ease-out;
+            max-width: 92%;
+        }
+
+        .chat-message.ai {
+            background: rgba(0, 209, 255, 0.06);
+            border: 1px solid rgba(0, 209, 255, 0.1);
+            margin-right: auto;
+        }
+
+        .chat-message.user {
+            background: rgba(167, 139, 250, 0.08);
+            border: 1px solid rgba(167, 139, 250, 0.15);
+            margin-left: auto;
+        }
+
+        .chat-role {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .chat-role.ai-role {
+            color: var(--cyan);
+        }
+
+        .chat-role.user-role {
+            color: var(--purple);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            margin: 0;
+        }
+
+        /* ========== TIMELINE ========== */
+        .timeline-bar {
+            display: flex;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 40px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .timeline-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .timeline-segment:active {
+            filter: brightness(1.3);
+        }
+
+        .timeline-segment.sleep {
+            background: rgba(139, 92, 246, 0.25);
+            color: var(--purple);
+            flex: 3;
+        }
+
+        .timeline-segment.peak {
+            background: rgba(0, 209, 255, 0.2);
+            color: var(--cyan);
+            flex: 4;
+        }
+
+        .timeline-segment.rest {
+            background: rgba(255, 182, 39, 0.2);
+            color: var(--amber);
+            flex: 3;
+        }
+
+        /* ========== PROTOCOL CARD ========== */
+        .protocol-card {
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid;
+            margin-bottom: 10px;
+        }
+
+        .protocol-card.blue-light {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .protocol-card.caffeine {
+            background: rgba(255, 182, 39, 0.08);
+            border-color: rgba(255, 182, 39, 0.2);
+        }
+
+        .protocol-card.melatonin {
+            background: rgba(139, 92, 246, 0.08);
+            border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        /* ========== CHART ========== */
+        .chart-container {
+            height: 180px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-draw {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: draw-line 2s ease forwards;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 209, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 209, 255, 0.35);
+        }
+
+        /* ========== UTILITY ========== */
+        .mb-1 {
+            margin-bottom: 6px;
+        }
+
+        .mb-2 {
+            margin-bottom: 10px;
+        }
+
+        .mb-3 {
+            margin-bottom: 14px;
+        }
+
+        .mb-4 {
+            margin-bottom: 20px;
+        }
+
+        .mt-1 {
+            margin-top: 6px;
+        }
+
+        .mt-2 {
+            margin-top: 10px;
+        }
+
+        .mt-3 {
+            margin-top: 14px;
+        }
+
+        .mt-4 {
+            margin-top: 20px;
+        }
+
+        .p-3 {
+            padding: 14px;
+        }
+
+        .p-4 {
+            padding: 18px;
+        }
+
+        .text-xxs {
+            font-size: 10px;
+        }
+
+        .text-xs {
+            font-size: 11px;
+        }
+
+        .text-sm {
+            font-size: 13px;
+        }
+
+        .text-base {
+            font-size: 14px;
+        }
+
+        .text-lg {
+            font-size: 16px;
+        }
+
+        .text-xl {
+            font-size: 20px;
+        }
+
+        .text-2xl {
+            font-size: 24px;
+        }
+
+        .text-3xl {
+            font-size: 28px;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .text-cyan {
+            color: var(--cyan);
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        .text-amber {
+            color: var(--amber);
+        }
+
+        .text-purple {
+            color: var(--purple);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .items-start {
+            align-items: flex-start;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .gap-1 {
+            gap: 6px;
+        }
+
+        .gap-2 {
+            gap: 10px;
+        }
+
+        .gap-3 {
+            gap: 14px;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .relative {
+            position: relative;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        .rounded-full {
+            border-radius: 9999px;
+        }
+
+        /* ========== SECTION HEADER ========== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .section-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .section-header .icon {
+            font-size: 18px;
+        }
+
+        /* ========== TAG / CHIP ========== */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .tag-cyan {
+            background: rgba(0, 209, 255, 0.1);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 209, 255, 0.2);
+        }
+
+        .tag-green {
+            background: rgba(39, 251, 107, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(39, 251, 107, 0.2);
+        }
+
+        .tag-amber {
+            background: rgba(255, 182, 39, 0.1);
+            color: var(--amber);
+            border: 1px solid rgba(255, 182, 39, 0.2);
+        }
+
+        /* ========== CAMERA MOCK ========== */
+        .camera-preview {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #000 0%, #0a0f1a 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 209, 255, 0.015) 3px,
+                    rgba(0, 209, 255, 0.015) 6px);
+            animation: scanline 4s linear infinite;
+        }
+
+        .camera-preview .corners {
+            position: absolute;
+            inset: 16px;
+            border: 2px solid rgba(0, 209, 255, 0.3);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* ========== EVENT CHIP ========== */
+        .event-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .event-chip .time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            min-width: 42px;
+        }
+
+        /* ========== DIVIDER ========== */
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 14px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+    <div class="scanline-overlay"></div>
+
+    <div id="app">
+        <!-- ==================== HEADER ==================== -->
+        <div class="header">
+            <div class="logo">BYTE</div>
+            <div class="header-right">
+                <div v-if="currentPage === 'biomarkers'" class="device-badge">
+                    <div class="dot"></div>
+                    <span class="mono" style="font-size: 10px;">{{ deviceStatus.battery }}%</span>
+                    <span style="color: var(--text-muted); font-size: 10px;">|</span>
+                    <span style="font-size: 10px; color: var(--green);">⚡ Live</span>
+                </div>
+                <button class="menu-btn" @click="showMenu = true">☰</button>
+            </div>
+        </div>
+
+        <!-- ==================== NAVIGATION MODAL ==================== -->
+        <div v-if="showMenu" class="modal" @click="showMenu = false">
+            <div class="modal-content glass-card-strong p-4" @click.stop>
+                <h2 class="text-xl font-bold mb-3" style="font-family: 'Space Grotesk', sans-serif;">Navigation</h2>
+                <div class="nav-item" :class="{ active: currentPage === 'home' }" @click="changePage('home')">
+                    <div class="nav-icon">🏠</div>
+                    <div>
+                        <div class="nav-label">Home</div>
+                        <div class="nav-sublabel">Circadian Status Overview</div>
+                    </div>
+                </div>
+                <div class="nav-item" :class="{ active: currentPage === 'insights' }" @click="changePage('insights')">
+                    <div class="nav-icon">💡</div>
+                    <div>
+                        <div class="nav-label">Circadian Insights</div>
+                        <div class="nav-sublabel">Sleep, Phase Shift, Timeline</div>
+                    </div>
+                </div>
+                <div class="nav-item" :class="{ active: currentPage === 'biomarkers' }"
+                    @click="changePage('biomarkers')">
+                    <div class="nav-icon">📊</div>
+                    <div>
+                        <div class="nav-label">Live Biomarkers</div>
+                        <div class="nav-sublabel">Real time sensor data</div>
+                    </div>
+                </div>
+                <div class="nav-item" :class="{ active: currentPage === 'ai' }" @click="changePage('ai')">
+                    <div class="nav-icon">🤖</div>
+                    <div>
+                        <div class="nav-label">AI Guidance</div>
+                        <div class="nav-sublabel">Protocols and expert chat</div>
+                    </div>
+                </div>
+                <div class="nav-item" :class="{ active: currentPage === 'timeline' }" @click="changePage('timeline')">
+                    <div class="nav-icon">📅</div>
+                    <div>
+                        <div class="nav-label">Daily Timeline</div>
+                        <div class="nav-sublabel">Phase blocks and events</div>
+                    </div>
+                </div>
+                <div class="nav-item" :class="{ active: currentPage === 'settings' }" @click="changePage('settings')">
+                    <div class="nav-icon">⚙️</div>
+                    <div>
+                        <div class="nav-label">Settings</div>
+                        <div class="nav-sublabel">Device, profile, preferences</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== INTAKE MODAL ==================== -->
+        <div v-if="showIntakeModal" class="modal" @click="showIntakeModal = false">
+            <div class="modal-content glass-card-strong p-4" @click.stop>
+                <h2 class="text-xl font-bold mb-3">Log Food Intake</h2>
+                <div class="camera-preview mb-3">
+                    <div class="corners"></div>
+                    <div class="text-center" style="z-index: 2; position: relative;">
+                        <div style="font-size: 42px; margin-bottom: 6px;">📸</div>
+                        <div class="text-sm text-secondary">Camera Preview</div>
+                        <div class="mt-2">
+                            <span class="tag tag-cyan">Bowl of Salad Detected</span>
+                        </div>
+                        <div class="text-xs mt-2" style="color: var(--cyan);">Mixed greens, tomatoes, chicken, olive oil
+                        </div>
+                        <div class="text-xxs text-muted mt-1">Est. 420 kcal | Protein 32g | Carbs 18g | Fat 22g</div>
+                    </div>
+                </div>
+                <div class="glass-card p-3 mb-3">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-muted">Circadian Window</span>
+                        <span class="text-green font-semibold">Optimal Eating Phase</span>
+                    </div>
+                    <div class="flex justify-between text-xs mt-1">
+                        <span class="text-muted">Metabolic Impact</span>
+                        <span class="text-cyan font-semibold">Low Glucose Spike Expected</span>
+                    </div>
+                </div>
+                <button class="btn-primary w-full mb-2" @click="confirmIntake">Confirm & Log</button>
+                <button class="btn-glass w-full" @click="showIntakeModal = false">Cancel</button>
+            </div>
+        </div>
+
+        <!-- ==================== ACTIVITY MODAL ==================== -->
+        <div v-if="showActivityModal" class="modal" @click="showActivityModal = false">
+            <div class="modal-content glass-card-strong p-4" @click.stop>
+                <h2 class="text-xl font-bold mb-3">Log Activity</h2>
+                <label>Activity Type</label>
+                <select v-model="activityType">
+                    <option>Running</option>
+                    <option>Walking</option>
+                    <option>Cycling</option>
+                    <option>Swimming</option>
+                    <option>Gym Workout</option>
+                    <option>Yoga</option>
+                    <option>HIIT</option>
+                </select>
+                <label>Intensity</label>
+                <select v-model="activityIntensity">
+                    <option>Low</option>
+                    <option>Moderate</option>
+                    <option>High</option>
+                </select>
+                <label>Date</label>
+                <input type="date" v-model="activityDate">
+                <label>Time</label>
+                <input type="time" v-model="activityTime">
+                <label>Duration (minutes)</label>
+                <input type="number" v-model="activityDuration" placeholder="30" min="1" max="300">
+                <div class="glass-card p-3 mt-3">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-muted">Circadian Phase</span>
+                        <span class="text-cyan font-semibold">Peak Performance Window</span>
+                    </div>
+                    <div class="flex justify-between text-xs mt-1">
+                        <span class="text-muted">Cortisol Impact</span>
+                        <span class="text-green font-semibold">Natural Boost Aligned</span>
+                    </div>
+                </div>
+                <button class="btn-primary w-full mt-3 mb-2" @click="confirmActivity">Confirm & Add</button>
+                <button class="btn-glass w-full" @click="showActivityModal = false">Cancel</button>
+            </div>
+        </div>
+
+        <!-- ==================== HOME PAGE ==================== -->
+        <div v-if="currentPage === 'home'" class="page page-enter">
+            <!-- Circadian Status with Monthly Projection -->
+            <div class="glass-card-strong p-4 mb-3 animate-float">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-lg font-bold">Circadian Status</h2>
+                    <span class="tag tag-green">
+                        <span class="status-dot optimal" style="margin: 0;"></span>
+                        Aligned
+                    </span>
+                </div>
+
+                <!-- Monthly Neuroendocrine Projection Chart -->
+                <div style="margin: 16px 0;">
+                    <h4 class="text-sm font-semibold text-muted mb-2">Monthly Neuroendocrine Projection</h4>
+
+                    <div class="grid-2" style="gap: 8px;">
+                        <!-- Left: Melatonin Chart -->
+                        <div>
+                            <div class="text-xxs text-purple font-semibold mb-1 text-center">MELATONIN</div>
+                            <div class="chart-container" style="height: 140px; padding: 8px;">
+                                <svg viewBox="0 0 145 130">
+                                    <!-- Grid lines -->
+                                    <line x1="15" y1="110" x2="135" y2="110" stroke="rgba(255,255,255,0.1)"
+                                        stroke-width="0.5" />
+                                    <line x1="15" y1="82" x2="135" y2="82" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="54" x2="135" y2="54" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="26" x2="135" y2="26" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="10" x2="15" y2="110" stroke="rgba(255,255,255,0.1)"
+                                        stroke-width="0.5" />
+
+                                    <!-- Gradient defs for Melatonin -->
+                                    <defs>
+                                        <linearGradient id="melatoninGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color: var(--purple); stop-opacity: 1" />
+                                            <stop offset="100%" style="stop-color: #8b5cf6; stop-opacity: 1" />
+                                        </linearGradient>
+                                        <linearGradient id="melatoninRedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color: var(--red); stop-opacity: 1" />
+                                            <stop offset="100%" style="stop-color: #ef4444; stop-opacity: 1" />
+                                        </linearGradient>
+                                        <linearGradient id="melatoninGreenAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--purple); stop-opacity: 0.15" />
+                                            <stop offset="100%" style="stop-color: var(--purple); stop-opacity: 0" />
+                                        </linearGradient>
+                                        <linearGradient id="melatoninRedAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--red); stop-opacity: 0.15" />
+                                            <stop offset="100%" style="stop-color: var(--red); stop-opacity: 0" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Red curve area (Without BYTE) - flat/declining -->
+                                    <polygon points="15,70 45,72 75,75 105,78 135,80 135,110 15,110"
+                                        fill="url(#melatoninRedAreaGrad)" />
+
+                                    <!-- Green curve area (With BYTE) - increasing -->
+                                    <polygon points="15,70 45,62 75,50 105,38 135,28 135,110 15,110"
+                                        fill="url(#melatoninGreenAreaGrad)" />
+
+                                    <!-- Red curve line (Without BYTE) -->
+                                    <polyline points="15,70 45,72 75,75 105,78 135,80" fill="none"
+                                        stroke="url(#melatoninRedGrad)" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="chart-draw" />
+
+                                    <!-- Green curve line (With BYTE) -->
+                                    <polyline points="15,70 45,62 75,50 105,38 135,28" fill="none"
+                                        stroke="url(#melatoninGreenGrad)" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="chart-draw" />
+
+                                    <!-- End point indicators -->
+                                    <circle cx="135" cy="80" r="3" fill="var(--red)" opacity="0.9" />
+                                    <circle cx="135" cy="28" r="3" fill="var(--purple)" class="animate-pulse-slow"
+                                        opacity="0.9" />
+                                    <circle cx="135" cy="28" r="5" fill="none" stroke="var(--purple)" stroke-width="1"
+                                        opacity="0.3" class="animate-pulse-slow" />
+
+                                    <!-- Starting point -->
+                                    <circle cx="15" cy="70" r="2" fill="var(--cyan)" opacity="0.7" />
+
+                                    <!-- Labels -->
+                                    <text x="15" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono">Now</text>
+                                    <text x="75" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono" text-anchor="middle">Wk2</text>
+                                    <text x="135" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono" text-anchor="end">Wk4</text>
+
+                                    <!-- Value labels -->
+                                    <text x="3" y="72" fill="var(--text-muted)" font-size="7"
+                                        font-family="JetBrains Mono">3.1</text>
+                                    <text x="138" y="30" fill="var(--purple)" font-size="8" font-weight="600"
+                                        font-family="JetBrains Mono">5.8</text>
+                                    <text x="138" y="82" fill="var(--red)" font-size="8" font-weight="600"
+                                        font-family="JetBrains Mono">2.8</text>
+                                </svg>
+                            </div>
+                            <div class="text-center mt-1">
+                                <div class="text-xxs text-purple font-semibold">+87%</div>
+                                <div class="text-xxs text-muted">with BYTE</div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Cortisol Chart -->
+                        <div>
+                            <div class="text-xxs text-amber font-semibold mb-1 text-center">CORTISOL</div>
+                            <div class="chart-container" style="height: 140px; padding: 8px;">
+                                <svg viewBox="0 0 145 130">
+                                    <!-- Grid lines -->
+                                    <line x1="15" y1="110" x2="135" y2="110" stroke="rgba(255,255,255,0.1)"
+                                        stroke-width="0.5" />
+                                    <line x1="15" y1="82" x2="135" y2="82" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="54" x2="135" y2="54" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="26" x2="135" y2="26" stroke="rgba(255,255,255,0.06)"
+                                        stroke-width="0.5" stroke-dasharray="2" />
+                                    <line x1="15" y1="10" x2="15" y2="110" stroke="rgba(255,255,255,0.1)"
+                                        stroke-width="0.5" />
+
+                                    <!-- Gradient defs for Cortisol -->
+                                    <defs>
+                                        <linearGradient id="cortisolGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color: var(--green); stop-opacity: 1" />
+                                            <stop offset="100%" style="stop-color: #20c997; stop-opacity: 1" />
+                                        </linearGradient>
+                                        <linearGradient id="cortisolRedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color: var(--red); stop-opacity: 1" />
+                                            <stop offset="100%" style="stop-color: #ef4444; stop-opacity: 1" />
+                                        </linearGradient>
+                                        <linearGradient id="cortisolGreenAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--green); stop-opacity: 0.15" />
+                                            <stop offset="100%" style="stop-color: var(--green); stop-opacity: 0" />
+                                        </linearGradient>
+                                        <linearGradient id="cortisolRedAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color: var(--red); stop-opacity: 0.15" />
+                                            <stop offset="100%" style="stop-color: var(--red); stop-opacity: 0" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Red curve area (Without BYTE) - increasing (going down in SVG, but up in value) -->
+                                    <polygon points="15,70 45,62 75,52 105,40 135,30 135,110 15,110"
+                                        fill="url(#cortisolRedAreaGrad)" />
+
+                                    <!-- Green curve area (With BYTE) - decreasing (going up in SVG, but down in value) -->
+                                    <polygon points="15,70 45,75 75,82 105,88 135,95 135,110 15,110"
+                                        fill="url(#cortisolGreenAreaGrad)" />
+
+                                    <!-- Red curve line (Without BYTE) - increasing -->
+                                    <polyline points="15,70 45,62 75,52 105,40 135,30" fill="none"
+                                        stroke="url(#cortisolRedGrad)" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="chart-draw" />
+
+                                    <!-- Green curve line (With BYTE) - decreasing -->
+                                    <polyline points="15,70 45,75 75,82 105,88 135,95" fill="none"
+                                        stroke="url(#cortisolGreenGrad)" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="chart-draw" />
+
+                                    <!-- End point indicators -->
+                                    <circle cx="135" cy="30" r="3" fill="var(--red)" opacity="0.9" />
+                                    <circle cx="135" cy="95" r="3" fill="var(--green)" class="animate-pulse-slow"
+                                        opacity="0.9" />
+                                    <circle cx="135" cy="95" r="5" fill="none" stroke="var(--green)" stroke-width="1"
+                                        opacity="0.3" class="animate-pulse-slow" />
+
+                                    <!-- Starting point -->
+                                    <circle cx="15" cy="70" r="2" fill="var(--cyan)" opacity="0.7" />
+
+                                    <!-- Labels -->
+                                    <text x="15" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono">Now</text>
+                                    <text x="75" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono" text-anchor="middle">Wk2</text>
+                                    <text x="135" y="122" fill="rgba(255,255,255,0.35)" font-size="7"
+                                        font-family="JetBrains Mono" text-anchor="end">Wk4</text>
+
+                                    <!-- Value labels -->
+                                    <text x="3" y="72" fill="var(--text-muted)" font-size="7"
+                                        font-family="JetBrains Mono">17.9</text>
+                                    <text x="138" y="97" fill="var(--green)" font-size="8" font-weight="600"
+                                        font-family="JetBrains Mono">12.3</text>
+                                    <text x="138" y="32" fill="var(--red)" font-size="8" font-weight="600"
+                                        font-family="JetBrains Mono">22.1</text>
+                                </svg>
+                            </div>
+                            <div class="text-center mt-1">
+                                <div class="text-xxs text-green font-semibold">-31%</div>
+                                <div class="text-xxs text-muted">with BYTE</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex justify-center gap-3 mt-2 text-xxs">
+                        <div class="flex items-center gap-1">
+                            <span class="status-dot optimal" style="width: 6px; height: 6px; margin: 0;"></span>
+                            <span class="text-muted">With BYTE</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span
+                                style="width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: var(--red); box-shadow: 0 0 10px rgba(248, 113, 113, 0.6);"></span>
+                            <span class="text-muted">Without BYTE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="metric-card animate-data-flicker">
+                        <div class="metric-label">Core Temp</div>
+                        <div class="metric-value">
+                            {{ metrics.coreTemp }}<span class="metric-unit">°C</span>
+                            <span :class="'trend trend-' + metrics.coreTempTrend">{{ metrics.coreTempTrend === 'up' ?
+                                '↑' : '↓' }}</span>
+                        </div>
+                    </div>
+                    <div class="metric-card animate-data-flicker" style="animation-delay: 0.1s;">
+                        <div class="metric-label">Melatonin</div>
+                        <div class="metric-value">
+                            {{ metrics.melatonin }}<span class="metric-unit"> pg/mL</span>
+                            <span :class="'trend trend-' + metrics.melatoninTrend">{{ metrics.melatoninTrend === 'up' ?
+                                '↑' : '↓' }}</span>
+                        </div>
+                    </div>
+                    <div class="metric-card animate-data-flicker" style="animation-delay: 0.2s;">
+                        <div class="metric-label">Cortisol</div>
+                        <div class="metric-value">
+                            {{ metrics.cortisol }}<span class="metric-unit"> µg/dL</span>
+                            <span :class="'trend trend-' + metrics.cortisolTrend">{{ metrics.cortisolTrend === 'up' ?
+                                '↑' : '↓' }}</span>
+                        </div>
+                    </div>
+                    <div class="metric-card animate-data-flicker" style="animation-delay: 0.3s;">
+                        <div class="metric-label">SCN Activity</div>
+                        <div class="metric-value">
+                            {{ metrics.scn }}<span class="metric-unit">%</span>
+                            <span :class="'trend trend-' + metrics.scnTrend">{{ metrics.scnTrend === 'up' ? '↑' : '↓'
+                                }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neuro / Metabolic / Autonomic Status -->
+            <div class="grid-3 mb-3">
+                <div class="glass-card p-3 text-center animate-data-flicker">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">NEUROENDOCRINE</div>
+                    <div class="text-lg font-bold text-cyan mt-1">Phase II</div>
+                    <div class="text-xxs text-muted mt-1">Rising cortisol</div>
+                </div>
+                <div class="glass-card p-3 text-center animate-data-flicker" style="animation-delay: 0.15s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">METABOLIC FLUX</div>
+                    <div class="text-lg font-bold text-green mt-1">+12%</div>
+                    <div class="text-xxs text-muted mt-1">Above baseline</div>
+                </div>
+                <div class="glass-card p-3 text-center animate-data-flicker" style="animation-delay: 0.3s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">AUTONOMIC</div>
+                    <div class="text-lg font-bold text-purple mt-1">Balanced</div>
+                    <div class="text-xxs text-muted mt-1">SNS/PNS ratio 1.2</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid-2 mb-3">
+                <div class="fab"
+                    style="width: 100%; height: auto; border-radius: 16px; padding: 16px; flex-direction: column; gap: 6px;"
+                    @click="showIntakeModal = true">
+                    <div style="font-size: 28px;">🍽️</div>
+                    <div class="text-sm font-semibold">Log Intake</div>
+                    <div class="text-xxs text-muted">Scan & track meals</div>
+                </div>
+                <div class="fab"
+                    style="width: 100%; height: auto; border-radius: 16px; padding: 16px; flex-direction: column; gap: 6px;"
+                    @click="showActivityModal = true">
+                    <div style="font-size: 28px;">🏃</div>
+                    <div class="text-sm font-semibold">Log Activity</div>
+                    <div class="text-xxs text-muted">Track movement</div>
+                </div>
+            </div>
+
+            <!-- Today's Summary -->
+            <div class="glass-card p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">📋</span>
+                    <h3>Today's Summary</h3>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span>Sleep Quality</span>
+                        <span class="font-bold trend-up">92% ↑</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-green" style="width: 92%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span>Circadian Alignment</span>
+                        <span class="font-bold trend-up">87% ↑</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-cyan" style="width: 87%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span>Metabolic Efficiency</span>
+                        <span class="font-bold text-cyan">78%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-purple" style="width: 78%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span>Recovery Score</span>
+                        <span class="font-bold text-green">94%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-green" style="width: 94%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Summary: Projected Health Impact -->
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <span class="icon">📈</span>
+                    <h3>Monthly Summary</h3>
+                    <span class="tag tag-cyan" style="margin-left: auto; font-size: 9px;">PROJECTED</span>
+                </div>
+                <div class="text-xs text-muted mb-3">Estimated health benefits by end of month with BYTE</div>
+
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span class="flex items-center gap-1">
+                            <span>🧠</span>
+                            <span>Cortisol Reduction</span>
+                        </span>
+                        <span class="font-bold trend-down" style="color: var(--green);">-31% ↓</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-green" style="width: 31%"></div>
+                    </div>
+                    <div class="text-xxs text-muted mt-1">From 18.5 to 12.8 µg/dL</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span class="flex items-center gap-1">
+                            <span>😴</span>
+                            <span>Sleep Quality Gain</span>
+                        </span>
+                        <span class="font-bold trend-up">+18% ↑</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-purple" style="width: 82%"></div>
+                    </div>
+                    <div class="text-xxs text-muted mt-1">Average improvement to 95% quality</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span class="flex items-center gap-1">
+                            <span>⚡</span>
+                            <span>Energy Stability</span>
+                        </span>
+                        <span class="font-bold trend-up">+24% ↑</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-cyan" style="width: 76%"></div>
+                    </div>
+                    <div class="text-xxs text-muted mt-1">Reduced afternoon energy dips</div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-1 text-sm">
+                        <span class="flex items-center gap-1">
+                            <span>💪</span>
+                            <span>HRV Improvement</span>
+                        </span>
+                        <span class="font-bold trend-up">+15% ↑</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-fill-green" style="width: 68%"></div>
+                    </div>
+                    <div class="text-xxs text-muted mt-1">Better autonomic balance & recovery</div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="text-center">
+                    <div class="text-xs text-muted mb-1">Overall Health Score Projection</div>
+                    <div class="text-3xl font-bold text-cyan animate-glow">94%</div>
+                    <div class="text-xxs text-green font-semibold">+12% from current baseline</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== INSIGHTS PAGE ==================== -->
+        <div v-if="currentPage === 'insights'" class="page page-enter">
+            <h1 class="text-2xl font-bold mb-3">Circadian Insights</h1>
+
+            <!-- Optimal Sleep Window -->
+            <div class="glass-card-strong p-4 mb-3 glow-purple">
+                <div class="flex justify-between items-center mb-2">
+                    <div>
+                        <div class="text-xxs text-muted" style="letter-spacing: 0.8px;">OPTIMAL SLEEP WINDOW</div>
+                        <div class="text-xl font-bold mt-1" style="color: var(--purple);">
+                            <span class="mono">22:30</span>
+                            <span class="text-muted text-sm"> to </span>
+                            <span class="mono">06:30</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 36px;">🌙</div>
+                </div>
+                <div class="progress-bar" style="height: 8px;">
+                    <div class="progress-fill progress-fill-purple" style="width: 78%"></div>
+                </div>
+                <div class="flex justify-between mt-2">
+                    <span class="text-xxs text-muted">Current adherence</span>
+                    <span class="text-xxs font-semibold text-purple">78%</span>
+                </div>
+                <div class="divider"></div>
+                <div class="grid-2">
+                    <div>
+                        <div class="text-xxs text-muted">Melatonin Onset</div>
+                        <div class="text-sm font-semibold mono">21:45</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Wake Drive Peak</div>
+                        <div class="text-sm font-semibold mono">06:15</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase Shift Protocol (Compact) -->
+            <div class="glass-card p-4 mb-3">
+                <div class="flex gap-2 items-start">
+                    <div style="font-size: 28px;">🔄</div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-bold mb-1">Phase Shift Protocol</h3>
+                        <div class="tag tag-amber mb-2">1.2h delayed</div>
+                        <p class="text-xs text-secondary mb-3">Your circadian rhythm is delayed. Gradual adjustment
+                            protocol below.</p>
+                        <div class="event-chip">
+                            <span style="font-size: 16px;">☀️</span>
+                            <span class="time">06:30</span>
+                            <span class="text-sm">Morning bright light exposure</span>
+                        </div>
+                        <div class="event-chip">
+                            <span style="font-size: 16px;">🍽️</span>
+                            <span class="time">08:00</span>
+                            <span class="text-sm">First meal (protein rich)</span>
+                        </div>
+                        <div class="event-chip">
+                            <span style="font-size: 16px;">🌙</span>
+                            <span class="time">20:00</span>
+                            <span class="text-sm">Blue light cutoff</span>
+                        </div>
+                        <div class="event-chip">
+                            <span style="font-size: 16px;">😴</span>
+                            <span class="time">22:30</span>
+                            <span class="text-sm">Target sleep onset</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Phase Timeline -->
+            <div class="glass-card p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">⏱️</span>
+                    <h3>24h Phase Map</h3>
+                </div>
+                <div class="timeline-bar">
+                    <div class="timeline-segment sleep" @click="changePage('timeline')">😴 Sleep</div>
+                    <div class="timeline-segment peak" @click="changePage('timeline')">⚡ Peak</div>
+                    <div class="timeline-segment rest" @click="changePage('timeline')">🌙 Rest</div>
+                </div>
+                <div class="grid-3">
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">22:30 to 06:30</div>
+                        <div class="text-xs font-semibold text-purple">Sleep Window</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">09:00 to 17:00</div>
+                        <div class="text-xs font-semibold text-cyan">Peak Performance</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">17:00 to 22:30</div>
+                        <div class="text-xs font-semibold text-amber">Digestive Rest</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ask AI -->
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <span class="icon">🧠</span>
+                    <h3>Ask BYTE AI</h3>
+                </div>
+                <input type="text" v-model="aiQuery" placeholder="Ask about your physiological drift..."
+                    @keyup.enter="submitAIQuery" style="margin-top: 0;">
+                <button class="btn-primary w-full mt-2" @click="submitAIQuery">Get Insights</button>
+            </div>
+        </div>
+
+        <!-- ==================== LIVE BIOMARKERS PAGE ==================== -->
+        <div v-if="currentPage === 'biomarkers'" class="page page-enter">
+            <div class="flex justify-between items-center mb-3">
+                <h1 class="text-2xl font-bold">Live Biomarkers</h1>
+                <span class="tag tag-green"><span class="status-dot optimal"
+                        style="margin: 0; margin-right: 4px;"></span>Streaming</span>
+            </div>
+
+            <!-- Biomarker Grid -->
+            <div class="grid-2 mb-3">
+                <div class="glass-card p-3 animate-data-flicker">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">BODY TEMP</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.bodyTemp }}°C</div>
+                    <div class="text-xs trend-up">↑ 0.2°</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.08s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">HEART RATE</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.heartRate }} <span
+                            class="text-xs font-medium text-muted">bpm</span></div>
+                    <div class="text-xs trend-down">↓ 2</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.16s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">HRV</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.hrv }} <span
+                            class="text-xs font-medium text-muted">ms</span></div>
+                    <div class="text-xs trend-up">↑ 3</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.24s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">BLOOD GLUCOSE</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.glucose }} <span
+                            class="text-xs font-medium text-muted">mg/dL</span></div>
+                    <div class="text-xs trend-stable">→ stable</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.32s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">CORTISOL</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.cortisol }} <span
+                            class="text-xs font-medium text-muted">µg/dL</span></div>
+                    <div class="text-xs" :class="liveBio.cortisol > 15 ? 'trend-up' : 'trend-down'">{{ liveBio.cortisol
+                        > 15 ? '↑ elevated' : '↓ declining' }}</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.4s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">MELATONIN</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.melatonin }} <span
+                            class="text-xs font-medium text-muted">pg/mL</span></div>
+                    <div class="text-xs trend-up">↑ 0.8</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.48s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">ACTIVITY</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.steps.toLocaleString() }}</div>
+                    <div class="text-xs text-muted">steps today</div>
+                </div>
+                <div class="glass-card p-3 animate-data-flicker" style="animation-delay: 0.56s;">
+                    <div class="text-xxs text-muted" style="letter-spacing: 0.5px;">SLEEP SCORE</div>
+                    <div class="text-xl font-bold mono mt-1">{{ liveBio.sleepScore }}%</div>
+                    <div class="text-xs trend-up">↑ 5%</div>
+                </div>
+            </div>
+
+            <!-- 24h Circadian Curve -->
+            <div class="glass-card-strong p-4 glow-cyan mb-3">
+                <div class="flex justify-between items-center mb-1">
+                    <h3 class="text-lg font-bold">24h Circadian Curve</h3>
+                    <span class="tag tag-cyan mono" style="font-size: 9px;">LIVE</span>
+                </div>
+                <div class="chart-container">
+                    <svg viewBox="0 0 300 140">
+                        <!-- Grid lines -->
+                        <line x1="25" y1="120" x2="280" y2="120" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" />
+                        <line x1="25" y1="90" x2="280" y2="90" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"
+                            stroke-dasharray="4" />
+                        <line x1="25" y1="60" x2="280" y2="60" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"
+                            stroke-dasharray="4" />
+                        <line x1="25" y1="30" x2="280" y2="30" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"
+                            stroke-dasharray="4" />
+                        <line x1="25" y1="10" x2="25" y2="120" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" />
+
+                        <!-- Gradient defs -->
+                        <defs>
+                            <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color: var(--cyan); stop-opacity: 1" />
+                                <stop offset="50%" style="stop-color: var(--green); stop-opacity: 1" />
+                                <stop offset="100%" style="stop-color: var(--cyan); stop-opacity: 1" />
+                            </linearGradient>
+                            <linearGradient id="areaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color: var(--cyan); stop-opacity: 0.15" />
+                                <stop offset="100%" style="stop-color: var(--cyan); stop-opacity: 0" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Area fill -->
+                        <polygon
+                            points="25,95 55,88 85,68 115,48 145,35 175,48 205,65 235,85 265,95 280,100 280,120 25,120"
+                            fill="url(#areaGrad)" />
+
+                        <!-- Main curve -->
+                        <polyline points="25,95 55,88 85,68 115,48 145,35 175,48 205,65 235,85 265,95 280,100"
+                            fill="none" stroke="url(#curveGrad)" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" class="chart-draw" />
+
+                        <!-- Peak indicator -->
+                        <circle cx="145" cy="35" r="5" fill="var(--green)" class="animate-pulse-slow" opacity="0.9" />
+                        <circle cx="145" cy="35" r="8" fill="none" stroke="var(--green)" stroke-width="1" opacity="0.3"
+                            class="animate-pulse-slow" />
+
+                        <!-- Current position indicator -->
+                        <circle :cx="currentTimeX" :cy="currentTimeY" r="4" fill="var(--cyan)"
+                            class="animate-pulse-dot" />
+                        <circle :cx="currentTimeX" :cy="currentTimeY" r="7" fill="none" stroke="var(--cyan)"
+                            stroke-width="1" opacity="0.4" class="animate-pulse-dot" />
+
+                        <!-- Labels -->
+                        <text x="25" y="134" fill="rgba(255,255,255,0.35)" font-size="9"
+                            font-family="JetBrains Mono">00:00</text>
+                        <text x="90" y="134" fill="rgba(255,255,255,0.35)" font-size="9"
+                            font-family="JetBrains Mono">06:00</text>
+                        <text x="145" y="134" fill="rgba(255,255,255,0.35)" font-size="9"
+                            font-family="JetBrains Mono">12:00</text>
+                        <text x="210" y="134" fill="rgba(255,255,255,0.35)" font-size="9"
+                            font-family="JetBrains Mono">18:00</text>
+                        <text x="260" y="134" fill="rgba(255,255,255,0.35)" font-size="9"
+                            font-family="JetBrains Mono">24:00</text>
+
+                        <!-- Peak label -->
+                        <text x="145" y="24" fill="var(--green)" font-size="10" font-weight="600" text-anchor="middle"
+                            font-family="Space Grotesk">Peak 13:00</text>
+                    </svg>
+                </div>
+                <div class="flex justify-between mt-2 text-xxs">
+                    <div class="flex items-center gap-1">
+                        <span class="status-dot optimal" style="width: 6px; height: 6px;"></span>
+                        <span class="text-muted">Peak Performance Zone</span>
+                    </div>
+                    <div class="text-cyan font-semibold mono">{{ deviceStatus.power }}</div>
+                </div>
+            </div>
+
+            <!-- Device Status -->
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <span class="icon">⚡</span>
+                    <h3>BYTE Tooth Cap</h3>
+                    <span class="tag tag-green" style="margin-left: auto;">Connected</span>
+                </div>
+                <div class="grid-3">
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">Battery</div>
+                        <div class="text-lg font-bold mono text-green">{{ deviceStatus.battery }}%</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">Charging</div>
+                        <div class="text-sm font-bold mono text-cyan">8mW</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xxs text-muted">Harvesting</div>
+                        <div class="text-sm font-bold mono text-amber">10mW</div>
+                    </div>
+                </div>
+                <div class="progress-bar mt-2" style="height: 4px;">
+                    <div class="progress-fill progress-fill-green" :style="{ width: deviceStatus.battery + '%' }"></div>
+                </div>
+                <div class="text-xxs text-muted text-center mt-1">{{ deviceStatus.mode }}</div>
+            </div>
+        </div>
+
+        <!-- ==================== AI GUIDANCE PAGE ==================== -->
+        <div v-if="currentPage === 'ai'" class="page page-enter">
+            <h1 class="text-2xl font-bold mb-3">AI Guidance</h1>
+
+            <!-- Active Protocols -->
+            <div class="glass-card-strong p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">🧬</span>
+                    <h3>Active Protocols</h3>
+                </div>
+
+                <div class="protocol-card blue-light">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-semibold text-sm" style="color: #60a5fa;">Blue Light Blockage</span>
+                        <span class="tag tag-cyan" style="font-size: 9px;">ACTIVE</span>
+                    </div>
+                    <p class="text-xs text-secondary">Reduce blue light exposure after 20:00 to protect melatonin onset.
+                        Use warm lighting and screen filters.</p>
+                    <div class="text-xxs text-muted mt-2">Window: 20:00 to 22:30</div>
+                </div>
+
+                <div class="protocol-card caffeine">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-semibold text-sm" style="color: var(--amber);">Caffeine Window</span>
+                        <span class="tag tag-amber" style="font-size: 9px;">SCHEDULED</span>
+                    </div>
+                    <p class="text-xs text-secondary">Last caffeine intake should be before 14:00 to avoid disrupting
+                        adenosine clearance during sleep phase.</p>
+                    <div class="text-xxs text-muted mt-2">Cutoff: 14:00</div>
+                </div>
+
+                <div class="protocol-card melatonin">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-semibold text-sm" style="color: var(--purple);">Melatonin Onset Support</span>
+                        <span class="tag"
+                            style="background: rgba(139, 92, 246, 0.1); color: var(--purple); border: 1px solid rgba(139, 92, 246, 0.2); font-size: 9px;">UPCOMING</span>
+                    </div>
+                    <p class="text-xs text-secondary">Natural melatonin production expected at 21:45. Dim environment
+                        and cool temperature will optimize onset.</p>
+                    <div class="text-xxs text-muted mt-2">Expected onset: 21:45</div>
+                </div>
+            </div>
+
+            <!-- Current Recommendations -->
+            <div class="glass-card p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">💡</span>
+                    <h3>Current Recommendations</h3>
+                </div>
+
+                <div
+                    style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 14px; padding: 14px; margin-bottom: 10px;">
+                    <div class="font-semibold text-sm mb-1" style="color: var(--cyan);">Focus Enhancement</div>
+                    <p class="text-xs text-secondary">Your afternoon cortisol dip indicates suboptimal meal timing.
+                        Consider protein rich lunch at 12:00 to stabilize blood glucose.</p>
+                    <div class="text-xxs text-muted mt-2">Ref: Circadian Metabolism Study 2024</div>
+                </div>
+
+                <div
+                    style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 14px; padding: 14px; margin-bottom: 10px;">
+                    <div class="font-semibold text-sm mb-1" style="color: var(--purple);">Sleep Optimization</div>
+                    <p class="text-xs text-secondary">Melatonin onset delayed. Reduce screen time 2h before bed and
+                        increase morning light exposure to 10,000 lux.</p>
+                    <div class="text-xxs text-muted mt-2">Ref: Sleep Foundation Guidelines</div>
+                </div>
+
+                <div
+                    style="background: rgba(39, 251, 107, 0.1); border: 1px solid rgba(39, 251, 107, 0.2); border-radius: 14px; padding: 14px;">
+                    <div class="font-semibold text-sm mb-1" style="color: var(--green);">Recovery Protocol</div>
+                    <p class="text-xs text-secondary">HRV trending upward. Maintain current recovery routine. Cold
+                        exposure at 07:00 may further enhance autonomic balance.</p>
+                    <div class="text-xxs text-muted mt-2">Ref: Autonomic Neuroscience 2024</div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <span class="icon">💬</span>
+                    <h3>Chat with BYTE AI</h3>
+                </div>
+                <div class="chat-container" ref="chatContainer">
+                    <div v-for="(msg, idx) in chatMessages" :key="idx" class="chat-message" :class="msg.role">
+                        <div class="chat-role" :class="msg.role === 'user' ? 'user-role' : 'ai-role'">
+                            {{ msg.role === 'user' ? 'You' : 'BYTE AI' }}
+                        </div>
+                        <div class="text-sm">{{ msg.content }}</div>
+                    </div>
+                </div>
+                <div class="chat-input-row">
+                    <input type="text" v-model="chatInput" placeholder="Ask about your physiological drift..."
+                        @keyup.enter="sendChat">
+                    <button class="btn-primary" @click="sendChat" style="padding: 12px 18px;">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DAILY TIMELINE PAGE ==================== -->
+        <div v-if="currentPage === 'timeline'" class="page page-enter">
+            <h1 class="text-2xl font-bold mb-3">Daily Timeline</h1>
+
+            <!-- Timeline Phase Selector -->
+            <div class="timeline-bar mb-3" style="height: 48px;">
+                <div class="timeline-segment sleep" :style="{ opacity: selectedPhase === 'sleep' ? 1 : 0.5 }"
+                    @click="selectedPhase = 'sleep'">😴 Sleep Window</div>
+                <div class="timeline-segment peak" :style="{ opacity: selectedPhase === 'peak' ? 1 : 0.5 }"
+                    @click="selectedPhase = 'peak'">⚡ Peak</div>
+                <div class="timeline-segment rest" :style="{ opacity: selectedPhase === 'rest' ? 1 : 0.5 }"
+                    @click="selectedPhase = 'rest'">🌙 Wind Down</div>
+            </div>
+
+            <!-- Sleep Window Detail -->
+            <div v-if="selectedPhase === 'sleep'" class="animate-slide-up">
+                <div class="glass-card-strong p-4 mb-3 glow-purple">
+                    <h3 class="text-lg font-bold mb-2" style="color: var(--purple);">Sleep Window</h3>
+                    <div class="text-sm text-secondary mb-3">22:30 to 06:30 | Core recovery and memory consolidation
+                    </div>
+                    <div class="event-chip">
+                        <span>🌙</span>
+                        <span class="time">22:30</span>
+                        <span class="text-sm">Sleep onset target</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🧠</span>
+                        <span class="time">23:00</span>
+                        <span class="text-sm">Deep sleep phase begins</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>💤</span>
+                        <span class="time">02:00</span>
+                        <span class="text-sm">Core body temp nadir</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🔄</span>
+                        <span class="time">04:00</span>
+                        <span class="text-sm">REM sleep peak cycle</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>☀️</span>
+                        <span class="time">06:15</span>
+                        <span class="text-sm">Cortisol awakening response</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>⏰</span>
+                        <span class="time">06:30</span>
+                        <span class="text-sm">Optimal wake time</span>
+                    </div>
+                </div>
+
+                <div class="glass-card p-3">
+                    <div class="text-xs text-muted mb-1">Sleep Quality Tips</div>
+                    <div class="text-sm text-secondary">Keep room temperature at 18°C to 20°C. Use blackout curtains.
+                        Avoid fluids 2h before sleep.</div>
+                </div>
+            </div>
+
+            <!-- Peak Performance Detail -->
+            <div v-if="selectedPhase === 'peak'" class="animate-slide-up">
+                <div class="glass-card-strong p-4 mb-3 glow-cyan">
+                    <h3 class="text-lg font-bold mb-2" style="color: var(--cyan);">Peak Performance</h3>
+                    <div class="text-sm text-secondary mb-3">09:00 to 17:00 | Maximum cognitive and physical output
+                    </div>
+                    <div class="event-chip">
+                        <span>☀️</span>
+                        <span class="time">06:30</span>
+                        <span class="text-sm">Light exposure (10,000 lux)</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🍳</span>
+                        <span class="time">07:30</span>
+                        <span class="text-sm">Protein rich breakfast</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>☕</span>
+                        <span class="time">09:00</span>
+                        <span class="text-sm">Caffeine window opens</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🧠</span>
+                        <span class="time">10:00</span>
+                        <span class="text-sm">Peak cognitive performance</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🍽️</span>
+                        <span class="time">12:00</span>
+                        <span class="text-sm">Protein rich lunch</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🚫</span>
+                        <span class="time">14:00</span>
+                        <span class="text-sm">Caffeine cutoff</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🚶</span>
+                        <span class="time">14:30</span>
+                        <span class="text-sm">Movement break (cortisol boost)</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>💪</span>
+                        <span class="time">16:00</span>
+                        <span class="text-sm">Peak physical performance</span>
+                    </div>
+                </div>
+
+                <div class="glass-card p-3">
+                    <div class="text-xs text-muted mb-1">Focus Enhancement</div>
+                    <div class="text-sm text-secondary">Use 90 minute focus blocks aligned with ultradian rhythms. 5 min
+                        break between each block.</div>
+                </div>
+            </div>
+
+            <!-- Wind Down Detail -->
+            <div v-if="selectedPhase === 'rest'" class="animate-slide-up">
+                <div class="glass-card-strong p-4 mb-3"
+                    style="box-shadow: 0 0 25px rgba(255, 182, 39, 0.15), 0 0 50px rgba(255, 182, 39, 0.06);">
+                    <h3 class="text-lg font-bold mb-2" style="color: var(--amber);">Wind Down</h3>
+                    <div class="text-sm text-secondary mb-3">17:00 to 22:30 | Transition to recovery mode</div>
+                    <div class="event-chip">
+                        <span>🍽️</span>
+                        <span class="time">18:00</span>
+                        <span class="text-sm">Last substantial meal</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🚶</span>
+                        <span class="time">18:30</span>
+                        <span class="text-sm">Light evening walk</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>📵</span>
+                        <span class="time">20:00</span>
+                        <span class="text-sm">Blue light blockage begins</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🧘</span>
+                        <span class="time">21:00</span>
+                        <span class="text-sm">Relaxation routine</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🌡️</span>
+                        <span class="time">21:30</span>
+                        <span class="text-sm">Cool environment (18°C target)</span>
+                    </div>
+                    <div class="event-chip">
+                        <span>🌙</span>
+                        <span class="time">21:45</span>
+                        <span class="text-sm">Natural melatonin onset</span>
+                    </div>
+                </div>
+
+                <div class="glass-card p-3">
+                    <div class="text-xs text-muted mb-1">Wind Down Tips</div>
+                    <div class="text-sm text-secondary">Use amber lighting after 20:00. Journaling can reduce sleep
+                        onset latency by 15 minutes on average.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SETTINGS PAGE ==================== -->
+        <div v-if="currentPage === 'settings'" class="page page-enter">
+            <h1 class="text-2xl font-bold mb-3">Settings</h1>
+
+            <!-- Device Connection -->
+            <div class="glass-card-strong p-4 mb-3">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex items-center gap-2">
+                        <span style="font-size: 24px;">⚡</span>
+                        <div>
+                            <h3 class="text-lg font-bold">BYTE Tooth Cap</h3>
+                            <div class="text-xxs text-muted">StarFlash BLE v2.1</div>
+                        </div>
+                    </div>
+                    <span class="tag tag-green">Connected</span>
+                </div>
+                <div class="divider"></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                    <div>
+                        <div class="text-xxs text-muted">Battery Level</div>
+                        <div class="text-lg font-bold mono text-green">{{ deviceStatus.battery }}%</div>
+                        <div class="progress-bar mt-1" style="height: 4px;">
+                            <div class="progress-fill progress-fill-green"
+                                :style="{ width: deviceStatus.battery + '%' }"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Power Mode</div>
+                        <div class="text-sm font-semibold text-cyan mt-1">Energy Harvesting</div>
+                        <div class="text-xxs text-muted mt-1">Active since 06:30</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Charging Rate</div>
+                        <div class="text-sm font-bold mono text-cyan">8mW</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Harvesting Rate</div>
+                        <div class="text-sm font-bold mono text-amber">10mW</div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="flex items-center gap-2">
+                    <span class="status-dot optimal"></span>
+                    <span class="text-xs text-secondary">Syncing continuously | Last sync: {{ lastSyncTime }}</span>
+                </div>
+            </div>
+
+            <!-- Profile -->
+            <div class="glass-card p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">👤</span>
+                    <h3>Profile</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <div class="text-xxs text-muted">Name</div>
+                        <div class="text-sm font-semibold">Alex Chen</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Age</div>
+                        <div class="text-sm font-semibold">32</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Chronotype</div>
+                        <div class="text-sm font-semibold">Intermediate</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Location</div>
+                        <div class="text-sm font-semibold">HongKong SAR, China</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Timezone</div>
+                        <div class="text-sm font-semibold">CST (UTC/GMT +8)</div>
+                    </div>
+                    <div>
+                        <div class="text-xxs text-muted">Member Since</div>
+                        <div class="text-sm font-semibold">Oct 2024</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="glass-card p-4 mb-3">
+                <div class="section-header">
+                    <span class="icon">🔔</span>
+                    <h3>Notifications</h3>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm">Circadian Reminders</span>
+                    <span class="text-xs text-green font-semibold">ON</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm">Biomarker Alerts</span>
+                    <span class="text-xs text-green font-semibold">ON</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm">Sleep Window Nudges</span>
+                    <span class="text-xs text-green font-semibold">ON</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm">AI Recommendations</span>
+                    <span class="text-xs text-green font-semibold">ON</span>
+                </div>
+            </div>
+
+            <!-- Data & Privacy -->
+            <div class="glass-card p-4">
+                <div class="section-header">
+                    <span class="icon">🔒</span>
+                    <h3>Data & Privacy</h3>
+                </div>
+                <div class="text-sm text-secondary mb-2">All biomarker data is encrypted end to end. Your health data
+                    never leaves your device without explicit consent.</div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm">Cloud Backup</span>
+                    <span class="text-xs text-cyan font-semibold">Encrypted</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm">Data Retention</span>
+                    <span class="text-xs text-cyan font-semibold">365 days</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentPage: 'home',
+                    showMenu: false,
+                    showIntakeModal: false,
+                    showActivityModal: false,
+                    selectedPhase: 'peak',
+                    activityType: 'Running',
+                    activityIntensity: 'Moderate',
+                    activityDate: new Date().toISOString().split('T')[0],
+                    activityTime: new Date().toTimeString().slice(0, 5),
+                    activityDuration: 30,
+                    aiQuery: '',
+                    chatInput: '',
+                    chatMessages: [
+                        { role: 'ai', content: "Hello! I'm BYTE, your circadian health AI. I analyze your real time biomarker data to optimize your daily rhythm. How can I help you today?" }
+                    ],
+                    metrics: {
+                        coreTemp: 36.8,
+                        coreTempTrend: 'up',
+                        melatonin: 4.2,
+                        melatoninTrend: 'up',
+                        cortisol: 18.5,
+                        cortisolTrend: 'down',
+                        scn: 85,
+                        scnTrend: 'up'
+                    },
+                    liveBio: {
+                        bodyTemp: 36.8,
+                        heartRate: 68,
+                        hrv: 58,
+                        glucose: 112,
+                        cortisol: 12.5,
+                        melatonin: 3.2,
+                        steps: 6847,
+                        sleepScore: 92
+                    },
+                    deviceStatus: {
+                        battery: 78,
+                        power: '8mW / 10mW',
+                        mode: 'Energy Harvesting Active'
+                    },
+                    currentTimeX: 145,
+                    currentTimeY: 35,
+                    lastSyncTime: 'Just now'
+                }
+            },
+            methods: {
+                changePage(page) {
+                    this.currentPage = page;
+                    this.showMenu = false;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                confirmIntake() {
+                    this.showIntakeModal = false;
+                },
+                confirmActivity() {
+                    this.showActivityModal = false;
+                },
+                submitAIQuery() {
+                    if (this.aiQuery.trim()) {
+                        this.changePage('ai');
+                        this.chatMessages.push({ role: 'user', content: this.aiQuery });
+
+                        setTimeout(() => {
+                            this.chatMessages.push({
+                                role: 'ai',
+                                content: 'Based on your biomarker data, your afternoon focus dip correlates with a natural post lunch cortisol decline combined with a glucose spike from carbohydrate heavy meals. To optimize: (1) Consume protein rich lunch at 12:00 to stabilize blood glucose, (2) Take a 10 minute walk at 14:00 to boost cortisol naturally, (3) Avoid caffeine after 14:00 to protect evening melatonin onset. Your current sleep schedule supports recovery, but advancing it by 30 minutes would align better with your natural circadian phase.'
+                            });
+                            this.scrollChat();
+                        }, 800);
+
+                        this.aiQuery = '';
+                    }
+                },
+                sendChat() {
+                    if (this.chatInput.trim()) {
+                        this.chatMessages.push({ role: 'user', content: this.chatInput });
+
+                        setTimeout(() => {
+                            const responses = [
+                                'Based on your current biomarkers, I recommend adjusting your morning light exposure window to 06:30 to 07:30 for optimal circadian entrainment. Your cortisol awakening response peaks at 06:15, making this the ideal window for bright light stimulus.',
+                                'Your data shows strong circadian alignment at 87%. The key is maintaining consistency in your sleep wake schedule, even on weekends. A deviation of more than 45 minutes can shift your phase by up to 1.5 hours.',
+                                'I notice your evening cortisol levels are slightly elevated at 12.5 µg/dL. Consider a 15 minute relaxation routine at 20:00 to support natural melatonin production. Box breathing (4 count inhale, hold, exhale) is particularly effective.',
+                                'Your HRV of 58ms is trending upward, indicating improved autonomic balance. Cold exposure at 07:00 (30 second cold shower) may further enhance your vagal tone and morning cortisol response.',
+                                'Blood glucose estimate at 112 mg/dL suggests your last meal had moderate glycemic impact. For your next meal, pairing complex carbs with protein and healthy fats will reduce the postprandial spike and support steady energy through the afternoon.'
+                            ];
+                            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                            this.chatMessages.push({ role: 'ai', content: randomResponse });
+                            this.scrollChat();
+                        }, 800);
+
+                        this.chatInput = '';
+                    }
+                },
+                scrollChat() {
+                    this.$nextTick(() => {
+                        const container = this.$refs.chatContainer;
+                        if (container) {
+                            container.scrollTop = container.scrollHeight;
+                        }
+                    });
+                },
+                updateMetrics() {
+                    setInterval(() => {
+                        this.metrics.coreTemp = (36.5 + Math.random() * 0.6).toFixed(1);
+                        this.metrics.melatonin = (3.0 + Math.random() * 2.5).toFixed(1);
+                        this.metrics.cortisol = (15 + Math.random() * 8).toFixed(1);
+                        this.metrics.scn = Math.floor(80 + Math.random() * 15);
+
+                        this.liveBio.bodyTemp = (36.5 + Math.random() * 0.6).toFixed(1);
+                        this.liveBio.heartRate = Math.floor(62 + Math.random() * 12);
+                        this.liveBio.hrv = Math.floor(52 + Math.random() * 15);
+                        this.liveBio.glucose = Math.floor(95 + Math.random() * 30);
+                        this.liveBio.cortisol = (10 + Math.random() * 8).toFixed(1);
+                        this.liveBio.melatonin = (2.5 + Math.random() * 3).toFixed(1);
+                        this.liveBio.steps = Math.floor(this.liveBio.steps + Math.random() * 50);
+
+                        if (Math.random() > 0.75) {
+                            this.metrics.coreTempTrend = Math.random() > 0.5 ? 'up' : 'down';
+                            this.metrics.melatoninTrend = Math.random() > 0.5 ? 'up' : 'down';
+                            this.metrics.cortisolTrend = Math.random() > 0.5 ? 'up' : 'down';
+                            this.metrics.scnTrend = Math.random() > 0.5 ? 'up' : 'down';
+                        }
+                    }, 4000);
+                },
+                updateCurrentPosition() {
+                    const now = new Date();
+                    const hours = now.getHours() + now.getMinutes() / 60;
+                    const progress = hours / 24;
+                    this.currentTimeX = 25 + progress * 255;
+
+                    const points = [
+                        [0, 95], [2.5, 88], [5, 68], [7.5, 48], [10, 35],
+                        [12.5, 48], [15, 65], [17.5, 85], [20, 95], [22.5, 100]
+                    ];
+
+                    const hourIndex = hours / 2.5;
+                    const idx = Math.min(Math.floor(hourIndex), points.length - 2);
+                    const frac = hourIndex - idx;
+                    this.currentTimeY = points[idx][1] + (points[idx + 1][1] - points[idx][1]) * frac;
+
+                    setInterval(() => {
+                        const n = new Date();
+                        const h = n.getHours() + n.getMinutes() / 60;
+                        const p = h / 24;
+                        this.currentTimeX = 25 + p * 255;
+                        const hi = h / 2.5;
+                        const i = Math.min(Math.floor(hi), points.length - 2);
+                        const f = hi - i;
+                        this.currentTimeY = points[i][1] + (points[i + 1][1] - points[i][1]) * f;
+                    }, 60000);
+                },
+                updateSyncTime() {
+                    setInterval(() => {
+                        this.lastSyncTime = 'Just now';
+                    }, 5000);
+                }
+            },
+            mounted() {
+                this.updateMetrics();
+                this.updateCurrentPosition();
+                this.updateSyncTime();
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>
